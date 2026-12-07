@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grievance Portal | Metropolitan University</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Smooth Fade & Slide Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Springy Pop-in Animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85); }
+            70% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-pop-in {
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-800 font-sans min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Main Container -->
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg overflow-hidden border border-gray-100 animate-fade-in">
+
+        <!-- Row 1: Big Blue Header Block -->
+        <div class="bg-blue-600 text-white p-6 text-center">
+            <h1 class="text-2xl font-bold tracking-wide">MU Grievance Portal</h1>
+            <p class="text-sm opacity-80 mt-1">Metropolitan University</p>
+        </div>
+
+        <!-- Row 2: Two Equal Tab Buttons -->
+        <div class="flex border-b border-gray-200">
+            <a href="/?tab=submit" 
+               class="w-1/2 py-3 text-center font-semibold transition-all duration-200 {% if tab == 'submit' %}text-blue-600 border-b-2 border-blue-600 bg-blue-50/40{% else %}text-gray-500 hover:text-blue-600 hover:bg-gray-50{% endif %}">
+                Submit Issue
+            </a>
+            <a href="/?tab=track" 
+               class="w-1/2 py-3 text-center font-semibold transition-all duration-200 {% if tab == 'track' %}text-blue-600 border-b-2 border-blue-600 bg-blue-50/40{% else %}text-gray-500 hover:text-blue-600 hover:bg-gray-50{% endif %}">
+                Track Status
+            </a>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-6">
+            {% if tab == 'submit' %}
+                {% if tracking_id %}
+                    <!-- Success State -->
+                    <div class="text-center py-6 animate-fade-in">
+                        <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl font-bold mb-3 animate-pop-in">✓</div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Submitted Successfully!</h2>
+                        <p class="text-sm text-gray-600 mb-4">Your Tracking ID is:</p>
+                        
+                        <div class="bg-blue-50 border border-blue-200 text-blue-700 font-mono text-2xl font-bold py-3 px-6 rounded-lg inline-block mb-4 animate-pop-in shadow-inner">
+                            {{ tracking_id }}
+                        </div>
+                        
+                        <p class="text-xs text-red-500 font-semibold mb-6">Please save this ID to track your issue.</p>
+                        <a href="/?tab=submit" class="inline-block bg-blue-600 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-blue-700 active:scale-95 transition-all cursor-pointer shadow-md">
+                            Submit another issue
+                        </a>
+                    </div>
+                {% else %}
+                    <!-- Submit Form -->
+                    <div class="animate-fade-in">
+                        <h2 class="text-lg font-bold text-gray-800 mb-1">Submit an Issue Anonymously</h2>
+                        <p class="text-xs text-gray-500 mb-5">Privacy Notice: Do not write your name or student ID inside the description.</p>
+
+                        {% if error %}
+                            <div class="bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm font-semibold animate-fade-in border border-red-200">{{ error }}</div>
+                        {% endif %}
+
+                        <form action="/" method="POST" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Select Category</label>
+                                <select name="category_id" required class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 bg-white transition-all cursor-pointer">
+                                    <option value="">-- Choose an issue --</option>
+                                    {% if categories %}
+                                        {% for c in categories %}
+                                            <option value="{{ c.id }}">{{ c.name }}</option>
+                                        {% endfor %}
+                                    {% else %}
+                                        <option value="1">Sexual Harassment &amp; Gender Bias</option>
+                                        <option value="2">Ragging &amp; Bullying</option>
+                                        <option value="3">Academic &amp; Teacher Issues</option>
+                                        <option value="4">Hall &amp; Campus Facilities</option>
+                                        <option value="5">Administrative Harassment</option>
+                                        <option value="6">Mental Health &amp; Counseling</option>
+                                        <option value="7">Transportation (Varsity Bus)</option>
+                                        <option value="8">Financial &amp; Fee Issues</option>
+                                        <option value="9">Canteen Food Issues</option>
+                                        <option value="10">Other Issues</option>
+                                    {% endif %}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Issue Details</label>
+                                <textarea name="description" required rows="4" placeholder="Describe your issue anonymously..." class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 resize-none transition-all"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-3 rounded-lg shadow-md transition-all cursor-pointer">
+                                Submit Anonymously
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Track Status Form -->
+                <div class="animate-fade-in">
+                    <h2 class="text-lg font-bold text-gray-800 mb-1">Track Your Grievance</h2>
+                    <p class="text-xs text-gray-500 mb-5">Enter your tracking ID to see the current status.</p>
+
+                    <form action="/track" method="POST" class="mb-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Tracking ID</label>
+                            <input type="text" name="tracking_id" required placeholder="e.g. MUSTU-7F3A2B" class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 uppercase font-mono transition-all">
+                        </div>
+                        <button type="submit" class="w-full bg-gray-800 hover:bg-gray-900 active:scale-[0.98] text-white font-bold py-3 rounded-lg shadow-md transition-all cursor-pointer">
+                            Check Status
+                        </button>
+                    </form>
+
+                    {% if error %}
+                        <div class="bg-red-100 text-red-700 p-3 rounded-lg text-sm font-semibold text-center animate-fade-in border border-red-200">{{ error }}</div>
+                    {% endif %}
+
+                    {% if status %}
+                        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg text-center animate-pop-in mt-4">
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Current Status</p>
+                            <div class="mt-2 flex items-center justify-center gap-2">
+                                <span class="relative flex h-3 w-3">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-600"></span>
+                                </span>
+                                <p class="text-xl font-bold text-blue-700">{{ status }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-xs sm:text-sm text-gray-500">
+        <p>&copy; 2026 Metropolitan University | Project 300</p>
+        <p class="mt-1">Developed by <span class="font-semibold text-gray-700">Sumit Debnath</span> and <span class="font-semibold text-gray-700">Md. Masum Ahmed</span></p>
+    </footer>
+
+</body>
+</html>
